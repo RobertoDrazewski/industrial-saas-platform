@@ -47,10 +47,76 @@ The project follows a strict **Separation of Concerns (SoC)**:
 
 ---
 
-## 🔧 Rapid Installation
+---
 
-1. **Clone and Install Dependencies:**
-   ```bash
-   git clone [https://github.com/your-username/geoindustrial-saas.git](https://github.com/RobertDrazewski/geoindustrial-saas.git)
-   npm install --prefix backend
-   npm install --prefix frontend
+## 🚦 Execution Guide
+
+To run the full ecosystem, follow these steps in order. Open a separate terminal for each one:
+
+### 1. IoT Simulator (Python)
+This script simulates real-time telemetry data from industrial nodes in the Neuquina Basin.
+```bash
+cd backend/scripts
+# Install dependencies if needed: pip install requests
+python simulator.py
+
+2. Main Telemetry Processor (Python)
+This script "listens" or processes the incoming data before it hits the database/API.
+
+cd backend/scripts
+python main.py
+
+3. Backend API (Node.js)
+The core engine that serves the data to the web interface.
+
+cd backend
+npm start
+
+Gemini said
+Para que tu README sea realmente útil para un reclutador o un desarrollador que quiera probar tu sistema, vamos a añadir una sección clara de "Execution Guide".
+
+Como tu proyecto ahora tiene tres partes (Simulador Python, Backend Node y Frontend React), la estructura debe ser muy organizada.
+
+📄 Actualización para tu README.md (Sección de Ejecución)
+Copia y pega este bloque dentro de tu archivo, justo después de la sección de instalación:
+
+Markdown
+---
+
+## 🚦 Execution Guide
+
+To run the full ecosystem, follow these steps in order. Open a separate terminal for each one:
+
+### 1. IoT Simulator (Python)
+This script simulates real-time telemetry data from industrial nodes in the Neuquina Basin.
+```bash
+cd backend/scripts
+# Install dependencies if needed: pip install requests
+python simulator.py
+2. Main Telemetry Processor (Python)
+This script "listens" or processes the incoming data before it hits the database/API.
+
+Bash
+cd backend/scripts
+python main.py
+3. Backend API (Node.js)
+The core engine that serves the data to the web interface.
+
+Bash
+cd backend
+npm start
+
+4. Frontend Dashboard (React)
+
+cd frontend
+npm start
+
+🛠️ System Workflow
+
+simulator.py: Generates synthetic coordinates and pressure/temperature data.
+
+main.py: Intercepts and validates the telemetry stream.
+
+Node.js API: Stores the data in MySQL and provides the REST endpoints.
+
+React Dashboard: Renders the Map and the Terminal-style Asset Table.
