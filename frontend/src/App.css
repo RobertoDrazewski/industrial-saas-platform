@@ -1,0 +1,353 @@
+/* ============================================================
+   RESETEO Y VARIABLES GLOBALES
+   ============================================================ */
+:root {
+  --ypf-blue: #0056b3;
+  --ypf-blue-hover: #1d4ed8;
+  --bg-main: #f1f5f9;      /* Gris claro para el fondo del contenido */
+  --bg-sidebar: #0f172a;   /* Azul oscuro industrial */
+  --bg-card: #ffffff;
+  --text-primary: #1e293b;
+  --text-muted: #64748b;
+  --sidebar-width: 260px;
+  --header-height: 64px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   ESTRUCTURA PRINCIPAL (LAYOUT)
+   ============================================================ */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Estado cuando no hay login (Pantalla completa) */
+.auth-mode {
+  background-color: #020617;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ============================================================
+   SIDEBAR ESTILO YPF
+   ============================================================ */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--bg-sidebar);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  position: fixed; /* Mantiene el menú fijo al hacer scroll */
+  height: 100vh;
+  box-shadow: 4px 0px 15px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+}
+
+/* --- LOGO BLOCK --- */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-box {
+  background-color: var(--ypf-blue);
+  color: white;
+  font-weight: 900;
+  font-size: 1.2rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: -0.5px;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+}
+
+.logo-text span {
+  font-size: 9px;
+  color: #64748b;
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+/* --- NAV LINKS --- */
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #94a3b8;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #3b82f6;
+}
+
+/* Clase para el link de la página actual */
+.nav-item.active {
+  background-color: var(--ypf-blue);
+  color: white;
+}
+
+.admin-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.nav-label {
+  font-size: 10px;
+  color: #475569;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  padding-left: 1rem;
+}
+
+/* --- FOOTER SIDEBAR --- */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logout-btn-sidebar {
+  width: 100%;
+  background: none;
+  border: none;
+  color: #f87171; /* Rojo suave para salir */
+  cursor: pointer;
+}
+
+.logout-btn-sidebar:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+/* ============================================================
+   MAIN CONTENT & HEADER
+   ============================================================ */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width); /* Deja espacio para el sidebar fijo */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Cuando no hay sidebar (Login) */
+.main-content-full {
+  margin-left: 0;
+  width: 100%;
+}
+
+.top-header {
+  height: var(--header-height);
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.page-content {
+  padding: 2rem;
+  flex: 1;
+}
+
+/* ============================================================
+   CARGAS Y ESTADOS
+   ============================================================ */
+.loading-screen {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg-sidebar);
+  color: white;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Responsividad básica */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 80px;
+    padding: 1rem 0.5rem;
+  }
+  .sidebar span, .logo-text, .nav-label {
+    display: none; /* Esconde texto en tablets */
+  }
+  .main-content {
+    margin-left: 80px;
+  }
+}
+/* Layout Principal */
+.app-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* Prohibido el scroll aquí */
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  overflow: hidden; /* El main no se mueve */
+}
+
+/* ÁREA DE CONTENIDO: Aquí ocurre la magia */
+.page-content {
+  flex: 1;
+  width: 100%;
+  padding: 0; /* Ajusta según prefieras, pero mejor 0 para el mapa */
+  overflow-y: auto; /* PERMITE SCROLL HACIA ABAJO */
+  overflow-x: hidden;
+  background-color: #0f172a; /* Fondo YPF */
+}
+
+/* Scrollbar con estilo industrial */
+.page-content::-webkit-scrollbar {
+  width: 8px;
+}
+.page-content::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 10px;
+}
+.page-content::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+/* --- PANTALLA DE ARRANQUE (BOOT SCREEN) --- */
+.boot-screen {
+  height: 100vh;
+  width: 100vw;
+  background-color: #020617;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'JetBrains Mono', 'Courier New', monospace; /* Fuente tipo código */
+}
+
+.boot-container {
+  text-align: center;
+  width: 300px;
+}
+
+.ypf-logo-loader {
+  background: #2563eb;
+  color: white;
+  display: inline-block;
+  padding: 5px 15px;
+  font-weight: 900;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  border-radius: 2px;
+  animation: pulse-blue 2s infinite;
+}
+
+.boot-text {
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+.boot-line {
+  color: #64748b;
+  font-size: 0.7rem;
+  margin: 4px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid #3b82f6;
+  animation: typing 1.5s steps(30, end), blink-caret 0.5s step-end infinite;
+}
+
+/* --- BARRA DE PROGRESO --- */
+.progress-bar-container {
+  width: 100%;
+  height: 4px;
+  background: #1e293b;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: #3b82f6;
+  box-shadow: 0 0 10px #3b82f6;
+  animation: fill-progress 2.5s ease-in-out forwards;
+}
+
+.boot-status {
+  color: #475569;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+}
+
+/* --- ANIMACIONES --- */
+@keyframes fill-progress {
+  0% { width: 0%; }
+  30% { width: 40%; }
+  70% { width: 75%; }
+  100% { width: 100%; }
+}
+
+@keyframes pulse-blue {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent }
+  50% { border-color: #3b82f6 }
+}

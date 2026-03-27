@@ -1,0 +1,276 @@
+/* ============================================================
+   ESTILOS LOGIN - DASHBOARD INDUSTRIAL YPF (DARK MODE)
+   ============================================================ */
+
+/* 1. Contenedor Principal con Efecto de Rejilla Técnica */
+.login-screen {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #020617;
+    /* Fondo con gradiente y una rejilla técnica sutil */
+    background-image: 
+        linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.3) 0%, #020617 100%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+/* 2. Caja del Formulario con Brillo Perimetral */
+.login-box {
+    background-color: #0f172a; /* Slate 900 */
+    padding: 3.5rem 2.5rem;
+    border-radius: 12px; /* Menos redondeado para look industrial */
+    border: 1px solid #1e293b;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.8),
+        0 0 20px rgba(37, 99, 235, 0.1); /* Glow azul sutil */
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    z-index: 10;
+}
+
+/* Línea de acento superior */
+.login-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb);
+    border-radius: 12px 12px 0 0;
+}
+
+/* 3. Branding y Logos */
+.login-logo h2 {
+    color: #f8fafc;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* El cuadro azul YPF */
+.ypf-badge {
+    background: #2563eb;
+    color: white;
+    padding: 2px 8px;
+    font-size: 1.1rem;
+    font-weight: 900;
+    border-radius: 2px;
+}
+
+.login-logo p {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin-bottom: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* 4. Estilos de los Inputs */
+.input-group {
+    width: 100%;
+    margin-bottom: 1.25rem;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    color: #475569;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 14px 16px;
+    background-color: #020617; /* Fondo negro para los inputs */
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #f8fafc;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.login-box input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background-color: #020617;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+}
+
+/* 5. Botón YPF Industrial */
+.login-box button {
+    width: 100%;
+    padding: 16px;
+    background: #2563eb;
+    color: white;
+    border: 1px solid #3b82f6;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.login-box button:hover:not(:disabled) {
+    background: #1d4ed8;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    transform: translateY(-1px);
+}
+
+.login-box button:active {
+    transform: translateY(1px);
+}
+
+/* 6. Alerta de Error Crítica */
+.error-tag {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid #ef4444;
+    color: #f87171;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: shake 0.4s ease-in-out;
+}
+
+/* --- ANIMACIONES --- */
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+/* 7. Footer de Seguridad */
+.login-footer {
+    margin-top: 2rem;
+    font-size: 0.7rem;
+    color: #475569;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.security-dot {
+    width: 6px;
+    height: 6px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #10b981;
+}
+/* Login.css - Ajustes para los iconos */
+
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    color: #475569; /* Color gris suave para el icono */
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+/* Movemos el texto hacia la derecha para que no pise el icono */
+.login-box input {
+    width: 100%;
+    padding: 14px 16px 14px 44px; /* 44px de padding izquierdo para el icono */
+    background-color: #020617;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #f8fafc;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+/* Cambiar color del icono cuando el input tiene foco */
+.input-with-icon:focus-within .input-icon {
+    color: #3b82f6; /* Azul YPF al escribir */
+}
+
+/* Animación de spin para el Loader */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+/* Login.css - Estilos del Footer y Register Link */
+
+.login-footer {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.footer-main-info {
+    font-size: 0.7rem;
+    color: #475569;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 1px;
+}
+
+.register-link-container {
+    font-size: 0.85rem;
+    color: #94a3b8; /* Slate 400 */
+}
+
+.register-link {
+    color: #3b82f6; /* Azul brillante YPF */
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.2s;
+    margin-left: 5px;
+}
+
+.register-link:hover {
+    color: #60a5fa;
+    text-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+}

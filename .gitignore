@@ -1,0 +1,38 @@
+# --- Dependencies ---
+# Ignora las carpetas de librerías (son muy pesadas y se reinstalan con npm install)
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# --- Environment Variables ---
+# CRÍTICO: Ignora tus credenciales de base de datos y llaves secretas
+.env
+backend/.env
+frontend/.env
+
+# --- Production Builds ---
+# Ignora las carpetas que se generan al compilar el proyecto
+frontend/build/
+frontend/dist/
+backend/dist/
+
+# --- Operating System Files ---
+# Archivos basura del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Debug & Logs ---
+# Logs de errores de NPM
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+
+# --- IDE Config ---
+# Configuraciones personales de editores (opcional)
+.vscode/
+.idea/
+*.swp
+*.sublime-project
+*.sublime-workspace

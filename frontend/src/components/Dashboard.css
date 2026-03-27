@@ -1,0 +1,171 @@
+/* ============================================================
+   DASHBOARD "SINGLE-SCREEN" - YPF INDUSTRIAL
+   ============================================================ */
+
+.dashboard-container {
+    /* Ocupa exactamente el alto disponible */
+    height: calc(100vh - 120px); 
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem; /* Espaciado reducido para ahorrar espacio */
+    overflow: hidden; /* PROHIBIDO EL SCROLL GLOBAL */
+    background-color: transparent;
+}
+
+/* 1. Grilla de Indicadores (KPIs) - Altura fija pequeña */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    flex-shrink: 0; /* No se encoge */
+}
+
+.kpi-card {
+    background: #1e293b;
+    padding: 0.8rem 1.2rem; /* Más compacto */
+    border-radius: 8px;
+    border: 1px solid #334155;
+    border-left: 4px solid #3b82f6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.kpi-label {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.kpi-value {
+    font-size: 1.5rem; /* Tamaño ajustado */
+    font-weight: 800;
+    color: #f8fafc;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* 2. Sección Central (Gráficos) - Esta sección es flexible */
+.dashboard-content-grid {
+    flex: 1; /* TOMA TODO EL ESPACIO RESTANTE */
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1rem;
+    min-height: 0; /* Importante para que flex-grow funcione */
+}
+
+.content-box {
+    background: #0f172a;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-title {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+}
+
+/* 3. IA INSIGHT FOOTER (ESTILO TERMINAL DARK - VERDE) */
+.ia-insight-footer {
+    flex-shrink: 0; /* Altura basada en el contenido */
+    background: #020617; /* NEGRO TOTAL */
+    border: 1px solid #064e3b;
+    border-left: 4px solid #10b981;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.05);
+}
+
+.ia-insight-footer h4 {
+    color: #10b981;
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ia-insight-footer p {
+    color: #34d399; /* VERDE IA NEÓN */
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 0;
+    font-weight: 500;
+    text-shadow: 0 0 5px rgba(52, 211, 153, 0.2);
+}
+
+/* Animaciones */
+.kpi-card.alert-critical { border-left-color: #ef4444; animation: pulse-red 2s infinite; }
+
+@keyframes pulse-red {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+@media (max-width: 1024px) {
+    .dashboard-content-grid { grid-template-columns: 1fr; }
+}
+/* Dashboard.css - CORRECCIÓN DE VISIBILIDAD */
+
+.dashboard-container {
+    height: calc(100vh - 80px); /* Ajusta según el alto de tu Navbar */
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    gap: 1.5rem;
+    overflow: hidden; /* Evita el scroll global */
+    box-sizing: border-box;
+}
+
+.kpi-grid {
+    flex-shrink: 0; /* Los KPIs mantienen su tamaño */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.dashboard-content-grid {
+    flex: 1; /* TOMA TODO EL ESPACIO RESTANTE */
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1.5rem;
+    min-height: 0; /* Obligatorio para que los hijos no desborden */
+}
+
+.content-box {
+    background: #1e293b;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* Permite que el contenido interno se ajuste */
+}
+
+/* ESTO HACE QUE EL MAPA Y EL GRÁFICO SE VEAN */
+.map-frame, .chart-wrapper {
+    flex: 1; 
+    width: 100%;
+    min-height: 0; 
+    position: relative;
+}
+
+.ia-insight-footer {
+    flex-shrink: 0;
+    margin-top: 1rem;
+    /* Estilos Dark / Verde */
+    background: #020617;
+    border-left: 5px solid #10b981;
+    border: 1px solid #064e3b;
+    padding: 1rem;
+    border-radius: 8px;
+}
