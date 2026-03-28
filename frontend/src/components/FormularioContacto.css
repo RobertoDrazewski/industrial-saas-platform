@@ -1,191 +1,98 @@
-/* ============================================================
-   ESTILOS FINALES INTEGRADOS - YPF INDUSTRIAL (DARK MODE)
-   ============================================================ */
-
-/* 1. Contenedor: Eliminamos el fondo blanco y centramos */
-.contact-container {
+.contact-form-container {
     display: flex;
     justify-content: center;
-    align-items: flex-start;
-    min-height: 100%; /* Ajustado para el scroll interno de la app */
-    padding: 2.5rem 1rem;
-    background-color: transparent; 
-}
-
-/* 2. Tarjeta principal: Ahora con profundidad Slate */
-.contact-card {
-    background-color: #1e293b; /* Slate 800 */
-    padding: 2.5rem;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 650px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    border: 1px solid #334155;
-    animation: fadeIn 0.4s ease-out;
-}
-
-/* 3. Títulos y Subtítulos */
-.contact-card h2 {
-    color: #f8fafc;
-    font-size: 1.75rem;
-    font-weight: 800;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.025em;
-    display: flex;
     align-items: center;
-    gap: 12px;
+    padding: 60px 20px;
+    background-color: #020617;
 }
 
-.contact-card h2::before {
-    content: '';
-    width: 4px;
-    height: 28px;
-    background-color: #3b82f6; /* Acento azul YPF */
-    border-radius: 2px;
-}
-
-.contact-subtitle {
-    color: #94a3b8;
-    margin-bottom: 2.5rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-
-/* 4. Estructura del Formulario */
-.contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-.form-group-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-
-.form-group label {
-    font-size: 0.7rem;
-    color: #64748b; /* Slate 500 para etiquetas */
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-/* 5. Inputs y Textarea Estilo Industrial */
-.contact-form input, 
-.contact-form textarea {
-    background-color: #0f172a; /* Slate 900 */
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 0.9rem 1rem;
-    color: #cbd5e1;
-    font-size: 0.95rem;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.industrial-form {
+    background: #0f172a;
     width: 100%;
+    max-width: 500px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
 }
 
-.contact-form textarea {
-    resize: vertical;
-    min-height: 140px;
+.form-scan-line {
+    position: absolute;
+    top: -100px;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(16, 185, 129, 0.06), transparent);
+    pointer-events: none; /* Esto permite escribir sin bloqueos */
+    z-index: 1;
 }
 
-/* Foco con Glow Azul */
-.contact-form input:focus, 
-.contact-form textarea:focus {
-    border-color: #3b82f6;
-    outline: none;
-    background-color: #111e36;
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
-    color: #f8fafc;
+.industrial-form:hover .form-scan-line {
+    animation: form-scan 4s linear infinite;
 }
 
-/* Estilo para campos PROTEGIDOS (Readonly) */
-.input-readonly {
-    background-color: #162033 !important;
-    color: #475569 !important;
-    cursor: not-allowed;
-    border: 1px solid #1e293b !important;
-    font-style: italic;
-    opacity: 0.8;
+@keyframes form-scan {
+    0% { top: -100px; }
+    100% { top: 100%; }
 }
 
-/* 6. Botón de Envío YPF Industrial */
+.form-header {
+    border-left: 4px solid #10b981;
+    padding-left: 1rem;
+    margin-bottom: 2rem;
+}
+
+.form-header h3 { color: white; text-transform: uppercase; letter-spacing: 1px; }
+.header-tag { color: #10b981; font-family: monospace; font-size: 0.75rem; font-weight: bold; }
+
+.user-static-info {
+    background: #020617;
+    padding: 15px;
+    margin-bottom: 2rem;
+    border: 1px dashed #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-item { font-family: monospace; color: #94a3b8; font-size: 0.9rem; }
+.info-item span { color: #10b981; font-weight: bold; }
+
+.form-group textarea {
+    background: #020617;
+    border: 1px solid #1e293b;
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    color: white;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: none;
+}
+
+.form-group textarea:focus { outline: none; border-color: #10b981; }
+
 .submit-btn {
     width: 100%;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    color: white;
-    padding: 1rem;
+    background: #10b981;
+    color: #020617;
+    padding: 15px;
+    font-weight: 900;
     border: none;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
     cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 1rem;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    transition: 0.3s;
 }
 
-.submit-btn:hover:not(:disabled) {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-}
+.submit-btn:hover:not(:disabled) { background: #34d399; }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.submit-btn:disabled {
-    background: #334155;
-    color: #64748b;
-    cursor: not-allowed;
-    transform: none;
+.status-banner {
+    padding: 12px;
+    margin-bottom: 1.5rem;
+    font-weight: bold;
+    font-size: 0.85rem;
 }
-
-/* 7. Mensajes de Estado con Estilo Moderno */
-.status-message {
-    padding: 1.25rem;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-top: 1.5rem;
-    border: 1px solid transparent;
-}
-
-.status-message.success {
-    background-color: rgba(16, 185, 129, 0.1);
-    color: #10b981;
-    border-color: rgba(16, 185, 129, 0.2);
-}
-
-.status-message.error {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #f87171;
-    border-color: rgba(239, 68, 68, 0.2);
-}
-
-/* 8. Animaciones */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 640px) {
-    .form-group-row {
-        grid-template-columns: 1fr;
-    }
-    .contact-card {
-        padding: 1.5rem;
-    }
-}
+.status-banner.success { color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.status-banner.error { color: #f87171; background: rgba(239, 68, 68, 0.1); }

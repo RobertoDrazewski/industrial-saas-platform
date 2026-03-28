@@ -1,171 +1,186 @@
 /* ============================================================
-   DASHBOARD "SINGLE-SCREEN" - YPF INDUSTRIAL
+   ESTRUCTURA GENERAL (MODO OSCURO INDUSTRIAL)
+   ============================================================ */
+.dashboard-wrapper {
+    background-color: #020617;
+    min-height: 100vh;
+    padding: 20px;
+    color: #f8fafc;
+    font-family: 'Inter', sans-serif;
+}
+
+/* HEADER ESTILO TERMINAL */
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.header-info { display: flex; align-items: center; gap: 10px; }
+.header-info h1 { 
+    font-family: 'JetBrains Mono', monospace; 
+    font-size: 1.2rem; 
+    margin: 0; 
+    letter-spacing: -0.5px;
+}
+
+.header-status {
+    font-size: 0.7rem;
+    background: rgba(30, 41, 59, 0.5);
+    color: #f8fafc;
+    padding: 5px 12px;
+    border-radius: 20px;
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   KPI CARDS (HUD STYLE)
+   ============================================================ */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.kpi-card-new {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease;
+}
+
+.kpi-card-new:hover {
+    transform: translateY(-2px);
+    border-color: #334155;
+}
+
+.kpi-tag { font-size: 0.65rem; color: #64748b; font-weight: 800; margin-bottom: 10px; }
+.kpi-main { display: flex; justify-content: space-between; align-items: center; }
+.kpi-main h3 { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; margin: 0; }
+.kpi-main small { font-size: 0.9rem; color: #475569; }
+
+/* ============================================================
+   LAYOUT Y PANELES
+   ============================================================ */
+.dashboard-main-content {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+}
+
+.content-panel {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 12px 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #94a3b8;
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.map-container-dash { height: 400px; width: 100%; }
+
+/* ============================================================
+   IA & CHARTS
+   ============================================================ */
+.ia-insight-footer-new {
+    padding: 20px;
+    background: rgba(59, 130, 246, 0.05);
+    margin: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #3b82f6;
+}
+
+.ia-header-tag { font-size: 0.6rem; font-weight: 900; color: #3b82f6; margin-bottom: 5px; }
+.ia-insight-footer-new p { font-size: 0.85rem; color: #cbd5e1; margin: 0; line-height: 1.5; }
+
+.recharts-tooltip-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #3b82f6 !important;
+}
+
+/* ============================================================
+   ESTADOS DE ALERTA Y ANIMACIONES RADAR
    ============================================================ */
 
-.dashboard-container {
-    /* Ocupa exactamente el alto disponible */
-    height: calc(100vh - 120px); 
-    padding: 1rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem; /* Espaciado reducido para ahorrar espacio */
-    overflow: hidden; /* PROHIBIDO EL SCROLL GLOBAL */
-    background-color: transparent;
+/* Animación del punto en el mapa */
+.leaflet-radar-pulse {
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+    animation: radar-pulse-effect 1.8s infinite ease-out;
 }
 
-/* 1. Grilla de Indicadores (KPIs) - Altura fija pequeña */
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-    flex-shrink: 0; /* No se encoge */
+@keyframes radar-pulse-effect {
+    0% {
+        stroke-width: 2;
+        stroke-opacity: 1;
+    }
+    100% {
+        stroke-width: 35; /* El eco se expande */
+        stroke-opacity: 0;
+    }
 }
 
-.kpi-card {
-    background: #1e293b;
-    padding: 0.8rem 1.2rem; /* Más compacto */
-    border-radius: 8px;
+/* Luces de estado en Header */
+.status-indicator {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+}
+
+.bg-green-glow {
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+}
+
+.bg-red-glow {
+    background: #ef4444;
+    box-shadow: 0 0 12px #ef4444;
+}
+
+/* Estilos de Card Crítica */
+.critical-border { 
+    border-color: #ef4444 !important; 
+    box-shadow: inset 0 0 10px rgba(239, 68, 68, 0.1); 
+}
+
+.critical-bg { 
+    background: rgba(239, 68, 68, 0.1) !important; 
+}
+
+.bg-red-critical {
+    background: rgba(239, 68, 68, 0.1) !important;
+    border-left: 3px solid #ef4444 !important;
+}
+
+/* POPUP DARK MAP */
+.dark-popup .leaflet-popup-content-wrapper {
+    background: #0f172a; 
+    color: white; 
     border: 1px solid #334155;
-    border-left: 4px solid #3b82f6;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    font-family: 'Inter', sans-serif;
 }
 
-.kpi-label {
-    font-size: 0.65rem;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.kpi-value {
-    font-size: 1.5rem; /* Tamaño ajustado */
-    font-weight: 800;
-    color: #f8fafc;
-    font-family: 'JetBrains Mono', monospace;
-}
-
-/* 2. Sección Central (Gráficos) - Esta sección es flexible */
-.dashboard-content-grid {
-    flex: 1; /* TOMA TODO EL ESPACIO RESTANTE */
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 1rem;
-    min-height: 0; /* Importante para que flex-grow funcione */
-}
-
-.content-box {
+.dark-popup .leaflet-popup-tip {
     background: #0f172a;
-    border-radius: 12px;
-    border: 1px solid #1e293b;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.content-title {
-    font-size: 0.8rem;
-    color: #64748b;
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
-}
-
-/* 3. IA INSIGHT FOOTER (ESTILO TERMINAL DARK - VERDE) */
-.ia-insight-footer {
-    flex-shrink: 0; /* Altura basada en el contenido */
-    background: #020617; /* NEGRO TOTAL */
-    border: 1px solid #064e3b;
-    border-left: 4px solid #10b981;
-    padding: 12px 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.05);
-}
-
-.ia-insight-footer h4 {
-    color: #10b981;
-    font-size: 0.75rem;
-    margin-bottom: 4px;
-    text-transform: uppercase;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.ia-insight-footer p {
-    color: #34d399; /* VERDE IA NEÓN */
-    font-size: 0.85rem;
-    line-height: 1.4;
-    margin: 0;
-    font-weight: 500;
-    text-shadow: 0 0 5px rgba(52, 211, 153, 0.2);
-}
-
-/* Animaciones */
-.kpi-card.alert-critical { border-left-color: #ef4444; animation: pulse-red 2s infinite; }
-
-@keyframes pulse-red {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
-    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-}
-
-@media (max-width: 1024px) {
-    .dashboard-content-grid { grid-template-columns: 1fr; }
-}
-/* Dashboard.css - CORRECCIÓN DE VISIBILIDAD */
-
-.dashboard-container {
-    height: calc(100vh - 80px); /* Ajusta según el alto de tu Navbar */
-    display: flex;
-    flex-direction: column;
-    padding: 1.5rem;
-    gap: 1.5rem;
-    overflow: hidden; /* Evita el scroll global */
-    box-sizing: border-box;
-}
-
-.kpi-grid {
-    flex-shrink: 0; /* Los KPIs mantienen su tamaño */
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-}
-
-.dashboard-content-grid {
-    flex: 1; /* TOMA TODO EL ESPACIO RESTANTE */
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 1.5rem;
-    min-height: 0; /* Obligatorio para que los hijos no desborden */
-}
-
-.content-box {
-    background: #1e293b;
-    border-radius: 12px;
-    border: 1px solid #334155;
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    min-height: 0; /* Permite que el contenido interno se ajuste */
-}
-
-/* ESTO HACE QUE EL MAPA Y EL GRÁFICO SE VEAN */
-.map-frame, .chart-wrapper {
-    flex: 1; 
-    width: 100%;
-    min-height: 0; 
-    position: relative;
-}
-
-.ia-insight-footer {
-    flex-shrink: 0;
-    margin-top: 1rem;
-    /* Estilos Dark / Verde */
-    background: #020617;
-    border-left: 5px solid #10b981;
-    border: 1px solid #064e3b;
-    padding: 1rem;
-    border-radius: 8px;
 }

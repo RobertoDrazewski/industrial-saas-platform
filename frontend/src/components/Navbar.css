@@ -1,106 +1,85 @@
+/* Navbar.css - REPARACIÓN DE ALINEACIÓN */
+
 .top-navbar {
-    height: 64px;
-    background-color: rgba(30, 41, 59, 0.8); /* slate-800 con transparencia */
-    backdrop-filter: blur(8px); /* Efecto de desenfoque moderno */
-    border-bottom: 1px solid #334155;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  height: 80px; /* Un poco más de aire para que no se vea apretado */
+  background: #0f172a;
+  display: flex;
+  align-items: center; /* Centra todo verticalmente */
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  border-bottom: 2px solid rgba(16, 185, 129, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 9999; 
 }
 
-.navbar-left {
-    font-size: 0.85rem;
-    color: #94a3b8;
-}
-
-.current-page {
-    color: #f8fafc;
-    font-weight: 600;
-}
-
+/* Contenedor derecho que agrupa campana y usuario */
 .navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+  display: flex;
+  align-items: center; /* Alinea campana y perfil en la misma línea horizontal */
+  gap: 25px; /* Espacio generoso entre campana y usuario */
+  height: 100%; /* Ocupa todo el alto del navbar para centrar */
 }
 
-.nav-icon-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    position: relative;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 8px;
-    transition: background 0.2s;
+.notification-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
 }
 
-.nav-icon-btn:hover {
-    background: #334155;
-    color: #fff;
+/* Estilo del botón de la campana */
+.alert-bell-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s ease;
+  position: relative;
 }
 
-.notification-dot {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 8px;
-    height: 8px;
-    background-color: #ef4444;
-    border-radius: 50%;
-    border: 2px solid #1e293b;
+.alert-bell-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  border-color: #10b981;
 }
 
-.vertical-divider {
-    width: 1px;
-    height: 24px;
-    background-color: #334155;
+/* Badge de notificación sobre la campana */
+.bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 20px;
+  border: 2px solid #0f172a;
 }
 
-.user-profile-nav {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 8px;
+/* Perfil de Usuario alineado */
+.user-profile-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.user-profile-nav:hover {
-    background: #334155;
+/* Animación de la campana si hay alerta */
+.pulse-alert {
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  animation: bell-shake 0.5s ease-in-out infinite;
 }
 
-.user-avatar-mini {
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    color: white;
-}
-
-.user-info-text {
-    text-align: left;
-}
-
-.user-name {
-    margin: 0;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #f8fafc;
-}
-
-.user-role {
-    margin: 0;
-    font-size: 0.7rem;
-    color: #60a5fa;
-    letter-spacing: 0.05em;
+@keyframes bell-shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(10deg); }
+  75% { transform: rotate(-10deg); }
+  100% { transform: rotate(0); }
 }

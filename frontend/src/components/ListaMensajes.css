@@ -1,115 +1,222 @@
-.messages-container {
-    padding: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
+/* ============================================================
+   CONTENEDOR PRINCIPAL
+   ============================================================ */
+.messages-page-wrapper {
+  padding: 2.5rem;
+  background-color: #020617; /* Fondo oscuro industrial */
+  min-height: 100vh;
+  color: #f8fafc;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
+.messages-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* CABECERA */
 .messages-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 2.5rem;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 1rem;
+  margin-bottom: 2.5rem;
+  border-left: 4px solid #3b82f6; /* Azul de monitoreo */
+  padding-left: 20px;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(59, 130, 246, 0.1);
+  color: #60a5fa;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .messages-header h2 {
-    color: #f8fafc;
-    margin: 0;
-    font-size: 1.8rem;
+  font-size: 1.8rem;
+  margin: 0;
+  color: #f1f5f9;
+  font-family: 'JetBrains Mono', monospace;
 }
 
+.messages-header p {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin-top: 5px;
+}
+
+/* ============================================================
+   GRILLA DE MENSAJES
+   ============================================================ */
 .messages-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
 }
 
 .message-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s ease;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .message-card:hover {
-    transform: translateY(-4px);
-    border-color: #3b82f6;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-5px);
+  border-color: #3b82f6;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
 }
 
-.message-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 0.8rem;
+/* Efecto de línea de escaneo */
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+  opacity: 0.3;
 }
 
-.subject {
-    font-weight: 700;
-    color: #f1f5f9;
-    font-size: 1rem;
-    max-width: 70%;
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
 }
 
-.status-badge {
-    background: #0f172a;
-    color: #3b82f6;
-    font-size: 0.65rem;
-    padding: 2px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    font-weight: 800;
-    border: 1px solid #1e3a8a;
+.ticket-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  background: #020617;
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
-.message-info {
-    display: flex;
-    gap: 12px;
-    font-size: 0.75rem;
-    color: #94a3b8;
-    margin-bottom: 1rem;
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #10b981;
 }
 
-.message-info span {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+/* FILA DE USUARIO Y FECHA */
+.user-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
 }
 
+.tech-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* CUERPO DEL MENSAJE */
 .message-body-box {
-    background: #0f172a;
-    padding: 1rem;
-    border-radius: 8px;
-    min-height: 80px;
-    margin-bottom: 1rem;
+  background: rgba(2, 6, 23, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  min-height: 80px;
 }
 
-.message-body {
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: #cbd5e1;
-    margin: 0;
+.message-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #94a3b8;
+  margin: 0;
 }
 
+/* FOOTER DEL CARD */
 .message-footer {
-    margin-top: auto;
-    border-top: 1px solid #334155;
-    padding-top: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .email-link {
-    color: #60a5fa;
-    font-size: 0.8rem;
-    font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.email-link:hover {
+  color: #60a5fa;
+  text-decoration: underline;
+}
+
+.tech-icon {
+  color: #475569;
+}
+
+/* ============================================================
+   ESTADOS DE CARGA Y ERROR
+   ============================================================ */
+.loading-state-container, .error-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  gap: 20px;
+}
+
+.scan-loader {
+  width: 50px;
+  height: 50px;
+  border: 3px solid #1e293b;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.retry-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
 }
 
 .no-messages {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 5rem;
-    color: #475569;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 100px;
+  border: 2px dashed #1e293b;
+  border-radius: 20px;
+  color: #475569;
+  font-family: 'JetBrains Mono', monospace;
 }

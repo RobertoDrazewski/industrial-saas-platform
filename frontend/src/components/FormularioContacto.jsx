@@ -1,160 +1,98 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Send, 
-  AlertCircle, 
-  CheckCircle2, 
-  User, 
-  Mail, 
-  MessageSquare 
-} from 'lucide-react';
+import { User, Mail, Send, ShieldCheck, AlertCircle } from 'lucide-react';
 import './FormularioContacto.css';
 
 const FormularioContacto = () => {
-    // 1. ESTADOS
-    const [userData, setUserData] = useState({ name: 'Cargando...', email: '...' });
+    // Leemos el usuario del localStorage
+    const [userData, setUserData] = useState(null);
     const [mensaje, setMensaje] = useState('');
-    const [status, setStatus] = useState({ type: '', msg: '' });
-    const [loading, setLoading] = useState(false);
+    const [status, setStatus] = useState(null);
 
-    // 2. CARGA DE DATOS DEL USUARIO (Al montar el componente)
     useEffect(() => {
-        const cargarUsuario = () => {
-            try {
-                const data = localStorage.getItem('user');
-                if (data && data !== "undefined") {
-                    const parsedUser = JSON.parse(data);
-                    setUserData({
-                        name: parsedUser.name || parsedUser.nombre || 'Operario YPF',
-                        email: parsedUser.email || 'usuario@ypf.com'
-                    });
-                }
-            } catch (error) {
-                console.error("Error al recuperar datos del localStorage:", error);
-                setUserData({ name: 'Error al cargar', email: 'Reintente login' });
-            }
-        };
-
-        cargarUsuario();
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            setUserData(JSON.parse(savedUser));
+        }
     }, []);
 
-    // 3. FUNCIÓN DE ENVÍO
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setStatus('loading');
         
-        // Reiniciar estados de feedback
-        setStatus({ type: '', msg: '' });
-
-        // Validación básica en cliente
-        if (!mensaje.trim()) {
-            setStatus({ type: 'error', msg: 'El reporte no puede enviarse vacío.' });
-            return;
-        }
-
-        setLoading(true);
-
         try {
             const token = localStorage.getItem('token');
+            
+            // Usamos .name porque así está en tu tabla de SQL
+            const payload = { 
+                nombre: userData?.name || 'Operador', 
+                email: userData?.email,
+                mensaje: mensaje 
+            };
+
             const response = await fetch('http://localhost:4001/api/contact', {
                 method: 'POST',
-                headers: {
+                headers: { 
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                // IMPORTANTE: Solo enviamos el mensaje. El backend extrae el resto del Token.
-                body: JSON.stringify({ mensaje: mensaje.trim() })
+                body: JSON.stringify(payload)
             });
 
-            const data = await response.json();
-
-            if (data.success) {
-                setStatus({ 
-                    type: 'success', 
-                    msg: data.message || '✅ Reporte enviado con éxito al sistema central.' 
-                });
-                setMensaje(''); // Limpiar el campo de texto tras el éxito
+            if (response.ok) {
+                setStatus('success');
+                setMensaje('');
+                setTimeout(() => setStatus(null), 4000);
             } else {
-                setStatus({ 
-                    type: 'error', 
-                    msg: data.message || '❌ El servidor rechazó el reporte.' 
-                });
+                setStatus('error');
             }
-        } catch (error) {
-            console.error("Error de conexión:", error);
-            setStatus({ 
-                type: 'error', 
-                msg: '❌ Error crítico: No se pudo conectar con el servidor YPF.' 
-            });
-        } finally {
-            setLoading(false);
+        } catch (err) {
+            setStatus('error');
         }
     };
 
     return (
-        <div className="contact-container">
-            <div className="contact-card">
-                <div className="contact-header">
-                    <h2>Centro de Soporte Técnico</h2>
-                    <p className="contact-subtitle">
-                        Generación de reportes operativos vinculados a su cuenta.
-                    </p>
+        <div className="contact-form-container">
+            <div className="industrial-form">
+                <div className="form-scan-line"></div>
+                
+                <header className="form-header">
+                    <span className="header-tag">PROTOCOLO SOPORTE TÉCNICO</span>
+                    <h3>Enviar Reporte</h3>
+                </header>
+
+                <div className="user-static-info">
+                    <div className="info-item">
+                        <User size={16} /> OPERADOR: <span>{userData?.name || "Cargando..."}</span>
+                    </div>
+                    <div className="info-item">
+                        <Mail size={16} /> ENLACE: <span>{userData?.email || "Cargando..."}</span>
+                    </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="contact-form">
-                    
-                    {/* Campos de Información del Usuario (Solo lectura) */}
-                    <div className="form-group-row">
-                        <div className="form-group">
-                            <label><User size={14} /> Operario Identificado</label>
-                            <input 
-                                type="text" 
-                                value={userData.name} 
-                                readOnly 
-                                className="input-readonly" 
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label><Mail size={14} /> Correo de Registro</label>
-                            <input 
-                                type="text" 
-                                value={userData.email} 
-                                readOnly 
-                                className="input-readonly" 
-                            />
-                        </div>
+                {status === 'success' && (
+                    <div className="status-banner success">
+                        <ShieldCheck size={18} /> ✅ TRANSMISIÓN EXITOSA: Reporte guardado.
                     </div>
+                )}
+                {status === 'error' && (
+                    <div className="status-banner error">
+                        <AlertCircle size={18} /> ❌ ERROR DE ENLACE: Verifique conexión SQL.
+                    </div>
+                )}
 
-                    {/* Área de Mensaje / Reporte */}
+                <form onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label><MessageSquare size={14} /> Detalle del Incidente o Consulta</label>
-                        <textarea
-                            placeholder="Describa aquí la situación técnica, error o consulta..."
+                        <label>Mensaje del Operador</label>
+                        <textarea 
+                            placeholder="Describa la incidencia técnica..."
                             value={mensaje}
                             onChange={(e) => setMensaje(e.target.value)}
-                            disabled={loading}
-                            rows="6"
                             required
-                        ></textarea>
+                        />
                     </div>
 
-                    {/* Alertas de Estado */}
-                    {status.msg && (
-                        <div className={`status-message ${status.type}`}>
-                            {status.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-                            <span>{status.msg}</span>
-                        </div>
-                    )}
-
-                    {/* Botón de Envío Dinámico */}
-                    <button 
-                        type="submit" 
-                        className={`submit-btn ${loading ? 'btn-loading' : ''}`}
-                        disabled={loading || !mensaje.trim()}
-                    >
-                        {loading ? 'Transmitiendo...' : (
-                            <>
-                                <Send size={18} /> Enviar Reporte Oficial
-                            </>
-                        )}
+                    <button type="submit" className="submit-btn" disabled={!mensaje || status === 'loading'}>
+                        <Send size={18} /> {status === 'loading' ? 'PROCESANDO...' : 'INICIAR TRANSMISIÓN'}
                     </button>
                 </form>
             </div>

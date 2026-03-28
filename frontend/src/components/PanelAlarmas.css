@@ -1,0 +1,305 @@
+/* ============================================================
+   ESTRUCTURA PRINCIPAL Y CONTENEDOR
+   ============================================================ */
+.alerts-page-container {
+  padding: 2.5rem;
+  background-color: #020617; /* Fondo azul profundo */
+  min-height: calc(100vh - 80px);
+  color: #f8fafc;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* CABECERA INDUSTRIAL */
+.alerts-industrial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  background: #0f172a;
+  padding: 20px 30px;
+  border-left: 5px solid #ef4444; /* Indicador de zona de alertas */
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.main-alert-icon {
+  color: #ef4444;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.4));
+}
+
+.header-titles h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.terminal-text {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 5px 0 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+}
+
+/* BOTÓN DE ACCIÓN */
+.sync-button {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 10px 20px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sync-button:hover:not(:disabled) {
+  background: #334155;
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   TABLA DE TELEMETRÍA (LOGS)
+   ============================================================ */
+.alerts-table-wrapper {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.alerts-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.alerts-table th {
+  background: #1e293b;
+  padding: 18px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 1.5px;
+  border-bottom: 2px solid #020617;
+}
+
+.alerts-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+/* FILAS CON ALERTA (> 80%) */
+.critical-row-animation {
+  background: rgba(239, 68, 68, 0.03);
+  animation: pulse-alert-row 3s infinite;
+}
+
+@keyframes pulse-alert-row {
+  0% { background: rgba(239, 68, 68, 0.03); }
+  50% { background: rgba(239, 68, 68, 0.1); }
+  100% { background: rgba(239, 68, 68, 0.03); }
+}
+
+.well-number { color: #10b981; font-weight: bold; }
+.text-danger { color: #ef4444; font-weight: bold; text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+.timestamp { color: #475569; font-size: 0.8rem; }
+
+.action-btn-intervene {
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid #334155;
+  color: #94a3b8;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s;
+}
+
+.action-btn-intervene:hover {
+  background: #10b981;
+  color: #020617;
+  border-color: #10b981;
+}
+
+/* ============================================================
+   MODAL DE DIAGNÓSTICO
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(2, 6, 23, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  backdrop-filter: blur(8px);
+}
+
+.industrial-modal {
+  background: #0f172a;
+  width: 90%;
+  max-width: 550px;
+  border: 1px solid #1e293b;
+  border-top: 4px solid #10b981;
+  border-radius: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  animation: modal-entry 0.3s ease-out;
+}
+
+@keyframes modal-entry {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  padding: 20px 25px;
+  background: #1e293b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title { display: flex; align-items: center; gap: 12px; }
+.modal-title h2 { color: white; margin: 0; font-size: 1rem; letter-spacing: 1px; font-family: 'JetBrains Mono'; }
+
+.close-modal {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.close-modal:hover { color: #ef4444; transform: rotate(90deg); }
+
+.modal-body { padding: 30px; }
+
+/* TELEMETRÍA DENTRO DEL MODAL */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.telemetry-card {
+  background: #020617;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+}
+
+.telemetry-card label {
+  font-size: 0.65rem;
+  color: #64748b;
+  font-weight: 800;
+  display: block;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.telemetry-card .val {
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  color: #f8fafc;
+}
+
+.telemetry-card .val.red { color: #ef4444; }
+
+/* BARRAS DE PROGRESO */
+.status-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #1e293b;
+  margin-top: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.status-bar-fill {
+  height: 100%;
+  transition: width 1.5s cubic-bezier(0.1, 0, 0.3, 1);
+}
+
+.status-bar-fill.red { background: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+.status-bar-fill.green { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+
+/* LOGS EN MODAL */
+.alert-log-box {
+  background: rgba(15, 23, 42, 0.6);
+  padding: 15px;
+  border-left: 3px solid #3b82f6;
+  border-radius: 4px;
+}
+
+.alert-log-box h4 {
+  font-size: 0.75rem;
+  color: #3b82f6;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+}
+
+.log-entry {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.log-entry span { color: #475569; font-weight: bold; margin-right: 8px; }
+
+/* MENSAJES DE ESTADO */
+.system-ok {
+  padding: 5rem;
+  text-align: center;
+  color: #475569;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+}
+
+.conn-error-box {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono';
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

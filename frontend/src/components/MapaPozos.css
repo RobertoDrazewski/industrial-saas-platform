@@ -1,230 +1,101 @@
-/* ============================================================
-   1. ESTRUCTURA PRINCIPAL
-   ============================================================ */
-.map-card-container {
-    background-color: #020617;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
+/* ESTRUCTURA GENERAL */
+.map-page-wrapper {
+    position: relative;
     width: 100%;
+    height: calc(100vh - 64px); /* Ajustar al alto de tu navbar */
+    background-color: #020617;
     overflow: hidden;
-    margin: 0;
 }
 
-/* ============================================================
-   2. CABECERA ESTILO TERMINAL
-   ============================================================ */
-.map-header-terminal {
-    height: 70px;
-    padding: 0 25px;
+.map-fullscreen-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+}
+
+/* HUD SUPERIOR */
+.map-overlay-header {
+    position: absolute;
+    top: 20px; left: 20px;
+    z-index: 1000;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #0f172a;
-    border-bottom: 2px solid #3b82f6;
-    flex-shrink: 0;
-    z-index: 1100;
-    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+    gap: 15px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 12px 20px;
+    border-radius: 6px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
 
 .terminal-block {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-left: 1px solid #1e293b;
-    padding-left: 15px;
-    margin-left: 15px;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    padding-right: 15px;
+}
+.terminal-block:last-child { border: none; }
+.terminal-label { font-size: 0.6rem; color: #64748b; font-weight: 800; text-transform: uppercase; }
+.terminal-value { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #f8fafc; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+
+/* HUD INFERIOR (TABLA TRANSPARENTE) */
+.map-overlay-table {
+    position: absolute;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    width: 90%; max-width: 1000px;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.75));
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 1000;
+    padding: 15px;
+    box-shadow: 0 -15px 50px rgba(0,0,0,0.6);
 }
 
-.terminal-block.main-info {
-    border: none;
-    margin-left: 0;
-    padding-left: 0;
+.table-scroll-area { max-height: 180px; overflow-y: auto; margin-top: 10px; }
+.assets-table-transparent { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; }
+.assets-table-transparent th { text-align: left; font-size: 0.65rem; color: #475569; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.assets-table-transparent td { padding: 10px 8px; font-size: 0.85rem; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.03); }
+
+/* ANIMACIÓN RADAR (LOS POZOS ROJOS) */
+.leaflet-radar-pulse {
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+    animation: radar-pulse-effect 1.8s infinite ease-out;
 }
 
-.terminal-label {
-    font-size: 0.6rem;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
+@keyframes radar-pulse-effect {
+    0% {
+        stroke-width: 2;
+        stroke-opacity: 1;
+    }
+    100% {
+        stroke-width: 25; /* El circulo de "eco" se expande mucho */
+        stroke-opacity: 0;
+    }
 }
 
-.terminal-value {
-    font-size: 0.85rem;
-    color: #10b981;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.main-title {
-    font-size: 1rem;
-    color: #f8fafc;
-    letter-spacing: -0.5px;
-}
-
-.terminal-stats-grid {
-    display: flex;
-    gap: 15px;
-}
-
-/* ============================================================
-   3. CUERPO DEL MAPA
-   ============================================================ */
-.map-viewport {
-    flex: 1; 
-    width: 100%;
-    background-color: #020617;
-    position: relative;
-    min-height: 0;
-}
-
-.leaflet-container { 
-    width: 100%; 
-    height: 100%; 
-    background-color: #020617 !important; /* Fondo base para evitar cuadros blancos */
-    filter: invert(100%) hue-rotate(180deg) brightness(0.6) contrast(1.3);
-}
-
-/* ============================================================
-   4. SECCIÓN DE TABLA INFERIOR
-   ============================================================ */
-.table-section { 
-    height: 35%;
-    min-height: 250px;
-    padding: 15px 25px;
-    background: #0f172a;
-    border-top: 1px solid #1e293b;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.table-header-ia { 
-    color: #10b981; 
-    font-size: 0.75rem; 
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'JetBrains Mono', monospace;
-}
-
-.table-wrapper {
-    flex-grow: 1;
-    overflow-y: auto;
-    background: #020617;
-    border: 1px solid #1e293b;
-    border-radius: 4px;
-}
-
-/* ============================================================
-   5. TABLA ESTILO TERMINAL
-   ============================================================ */
-.assets-table { 
-    width: 100%; 
-    border-collapse: collapse; 
-    font-size: 0.75rem; 
-}
-
-.assets-table th { 
-    padding: 12px; 
-    background: #1e293b; 
-    color: #94a3b8; 
-    position: sticky; 
-    top: 0; 
-    z-index: 20;
-    text-align: left;
-    border-bottom: 2px solid #0f172a;
-}
-
-.assets-table td { 
-    padding: 10px 12px; 
-    border-bottom: 1px solid #0f172a; 
-    color: #cbd5e1; 
-    font-family: 'JetBrains Mono', monospace;
-}
-
-.row-hover:hover { 
-    background: rgba(59, 130, 246, 0.05); 
-    box-shadow: inset 4px 0 0 #3b82f6;
-    cursor: pointer;
-}
-
-/* ============================================================
-   6. SISTEMA DE ALERTAS (PILLS) & ANIMACIONES
-   ============================================================ */
-.pill { 
-    padding: 4px 10px; 
-    border-radius: 4px; 
-    font-size: 0.6rem; 
-    font-weight: 800;
-    text-transform: uppercase;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.pill-ok { 
-    background: rgba(16, 185, 129, 0.1); 
-    color: #10b981; 
-    border: 1px solid #10b981;
-}
-
-.pill-alert { 
-    background: rgba(245, 158, 11, 0.1); 
-    color: #f59e0b; 
-    border: 1px solid #f59e0b;
-    animation: blink-warning 2s infinite; /* Nombre de animación corregido */
-}
-
-.pill-critical, .blink-red { 
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444; 
+/* PILLS DE ESTADO */
+.pill-status { padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 900; font-family: 'JetBrains Mono'; }
+.is-ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.is-alert { 
+    background: rgba(239, 68, 68, 0.2); 
+    color: #f87171; 
     border: 1px solid #ef4444;
-    animation: blink-critical 1s infinite; /* Nombre de animación corregido */
+    animation: blink-soft 1s infinite;
 }
 
-/* --- KEYFRAMES CORREGIDOS --- */
-@keyframes blink-warning {
+@keyframes blink-soft {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
 }
 
-@keyframes blink-critical {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-}
+/* POPUP ESTILO TERMINAL */
+.leaflet-popup-content-wrapper { background: #0f172a !important; color: white !important; border: 1px solid #1e293b !important; border-radius: 4px !important; }
+.popup-id { padding: 4px 8px; font-family: 'JetBrains Mono'; font-weight: bold; font-size: 0.8rem; border-radius: 3px; margin-bottom: 8px; display: inline-block; }
+.bg-red { background: #ef4444; }
+.bg-green { background: #10b981; }
+.popup-body p { margin: 4px 0; font-size: 0.75rem; color: #94a3b8; }
 
-/* ============================================================
-   7. POPUPS Y SCROLLBAR
-   ============================================================ */
-/* Forzar estilo oscuro en Popups de Leaflet */
-.leaflet-popup-content-wrapper, .leaflet-popup-tip {
-    background: #0f172a !important;
-    color: #10b981 !important;
-    border: 1px solid #3b82f6;
-}
-
-.terminal-popup {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-}
-
-.popup-header {
-    border-bottom: 1px solid #3b82f6;
-    padding-bottom: 4px;
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #f8fafc;
-}
-
-.table-wrapper::-webkit-scrollbar { width: 4px; }
-.table-wrapper::-webkit-scrollbar-track { background: #020617; }
-.table-wrapper::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 5px; }
+/* SCROLLBAR CUSTOM */
+.table-scroll-area::-webkit-scrollbar { width: 4px; }
+.table-scroll-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }

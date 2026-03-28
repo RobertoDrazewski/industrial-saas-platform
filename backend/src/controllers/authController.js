@@ -2,15 +2,9 @@ const db = require('../config/db');
 const jwt = require('jsonwebtoken');
 const { QueryTypes } = require('sequelize');
 
-/**
- * REGISTER: Alta de Operadores
- * Resuelve: Error 500, Data Truncated y Mapeo de Columnas
- */
 exports.register = async (req, res) => {
-    // 1. Extraemos los datos tal cual vienen del formulario React
     const { username, email, password, role } = req.body;
 
-    // Validación de seguridad básica
     if (!username || !email || !password) {
         return res.status(400).json({ 
             success: false, 
@@ -22,7 +16,6 @@ exports.register = async (req, res) => {
         const emailNormalizado = email.trim().toLowerCase();
         const nombreLimpio = username.trim();
 
-        // 2. Verificar duplicados antes de insertar
         const existingUser = await db.query(
             'SELECT id FROM users WHERE email = :email LIMIT 1',
             {
@@ -38,42 +31,29 @@ exports.register = async (req, res) => {
             });
         }
 
-        // 3. INSERT CRÍTICO: El orden aquí DEBE coincidir con los VALUES
-        // Usamos NOW() para createdAt y updatedAt automáticamente
+        // INSERT con retorno de ID (Opcional según dialecto, pero seguro)
         await db.query(
             `INSERT INTO users (name, email, password, role, company_id, createdAt, updatedAt) 
              VALUES (:name, :email, :password, :role, :company_id, NOW(), NOW())`,
             {
                 replacements: { 
-                    name: nombreLimpio,      // Columna 'name'
-                    email: emailNormalizado,  // Columna 'email'
-                    password: password,       // Columna 'password'
-                    role: role || 'user',    // Columna 'role' (Enviamos 'user' que es seguro)
-                    company_id: 1             // Columna 'company_id' (Valor por defecto YPF)
+                    name: nombreLimpio,
+                    email: emailNormalizado,
+                    password: password, 
+                    role: role || 'user',
+                    company_id: 1 
                 },
                 type: QueryTypes.INSERT
             }
         );
 
-        console.log(`✅ Registro exitoso: ${nombreLimpio} [${emailNormalizado}]`);
-        
         return res.status(201).json({ 
             success: true, 
-            message: "Operador dado de alta exitosamente en la base de datos." 
+            message: "Operador dado de alta exitosamente." 
         });
 
     } catch (error) {
-        // Log para diagnóstico en la terminal de Node
-        console.error("❌ ERROR EN BASE DE DATOS:", error.sqlMessage || error.message);
-
-        // Respuesta específica si el error es por el tamaño de la columna 'role' o 'name'
-        if (error.code === 'ER_WARN_DATA_TRUNCATED' || error.errno === 1265) {
-            return res.status(500).json({ 
-                success: false, 
-                message: "Error de formato: Un campo es demasiado largo para la base de datos." 
-            });
-        }
-
+        console.error("❌ ERROR REGISTRO:", error.message);
         return res.status(500).json({ 
             success: false, 
             message: "Error interno: " + (error.sqlMessage || "No se pudo completar el registro.")
@@ -81,9 +61,6 @@ exports.register = async (req, res) => {
     }
 };
 
-/**
- * LOGIN: Acceso a la Terminal
- */
 exports.login = async (req, res) => {
     const email = req.body.email ? req.body.email.trim().toLowerCase() : '';
     const password = req.body.password ? req.body.password.trim() : '';
@@ -93,7 +70,6 @@ exports.login = async (req, res) => {
     }
 
     try {
-        // Buscar por email en la columna correcta
         const users = await db.query(
             'SELECT * FROM users WHERE email = :email LIMIT 1',
             {
@@ -108,25 +84,31 @@ exports.login = async (req, res) => {
 
         const user = users[0];
 
-        // Verificación (Texto plano para desarrollo)
         if (password !== user.password) {
             return res.status(401).json({ success: false, message: "Contraseña incorrecta." });
         }
 
-        // Firmar Token JWT
+        // --- MEJORA DE SEGURIDAD EN EL TOKEN ---
+        // Nos aseguramos de que el ID sea un número y que el ROLE exista
+        const payload = { 
+            id: Number(user.id), // Forzamos a número para que el INSERT de Contactos no falle
+            email: user.email, 
+            role: user.role || 'user' 
+        };
+
         const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
+            payload,
             process.env.JWT_SECRET || 'secret_key_ypf',
             { expiresIn: '8h' }
         );
 
-        console.log(`🚀 Sesión iniciada: ${user.name}`);
+        console.log(`🚀 Sesión iniciada: ${user.name} (ID: ${user.id})`);
 
         return res.json({
             success: true,
             token,
             user: {
-                id: user.id,
+                id: Number(user.id),
                 name: user.name,
                 email: user.email,
                 role: user.role
@@ -135,6 +117,6 @@ exports.login = async (req, res) => {
 
     } catch (error) {
         console.error("❌ ERROR LOGIN:", error.message);
-        return res.status(500).json({ success: false, message: "Error de conexión con el servidor." });
+        return res.status(500).json({ success: false, message: "Error de conexión." });
     }
 };

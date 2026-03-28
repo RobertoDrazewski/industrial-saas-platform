@@ -2,22 +2,29 @@ const db = require('../config/db');
 const { QueryTypes } = require('sequelize');
 
 /**
- * 1. INGEST: Guarda los datos que envía el simulador de Python.
- * Se ejecuta cada vez que un pozo reporta temperatura y presión.
+ * 1. INGEST: Guarda los datos que envía el simulador.
  */
 const ingest = async (req, res) => {
     try {
-        const { deviceId, temperature, pressure } = req.body;
+        const { deviceId, temperature, pressure, type, value, unit } = req.body;
 
-        // Insertamos en la tabla de telemetría (Historial)
+        // Insertamos usando los campos de tu tabla SQL
         const query = `
             INSERT INTO telemetries 
             (device_id, temperature, pressure, company_id, type, value, unit, createdAt, updatedAt) 
-            VALUES (?, ?, ?, 1, 'REAL_TIME', ?, '°C', NOW(), NOW())
+            VALUES (?, ?, ?, 1, ?, ?, ?, NOW(), NOW())
         `;
 
         await db.query(query, {
-            replacements: [deviceId, temperature, pressure, temperature],
+            // Si el simulador no envía type/value/unit, usamos valores por defecto
+            replacements: [
+                deviceId, 
+                temperature || null, 
+                pressure || null, 
+                type || 'REAL_TIME', 
+                value || pressure || 0, 
+                unit || 'PSI'
+            ],
             type: QueryTypes.INSERT
         });
 
@@ -30,42 +37,54 @@ const ingest = async (req, res) => {
 };
 
 /**
- * 2. GET ALL ASSETS: Esta es la función que alimenta al MAPA.
- * Busca los datos en la tabla 'devices' que confirmamos que tienes.
+ * 2. GET LATEST (CRUCIAL): Esta es la función que alimenta al PANEL DE ALERTAS.
+ * Busca los últimos 50 registros de la tabla telemetries.
  */
-const getAllAssets = async (req, res) => {
+const getLatest = async (req, res) => {
     try {
-        // Consultamos directamente tu tabla 'devices'
+        // Consultamos los últimos registros para las alertas
         const query = `
             SELECT 
                 id, 
-                name, 
-                latitude, 
-                longitude, 
+                device_id, 
                 type, 
-                status 
-            FROM devices
+                value, 
+                unit, 
+                createdAt 
+            FROM telemetries 
+            ORDER BY id DESC 
+            LIMIT 50
         `;
 
         const rows = await db.query(query, { type: QueryTypes.SELECT });
         
-        // Log para que veas en la terminal de Node si está encontrando los pozos
-        console.log(`📡 Mapa: Enviando ${rows.length} dispositivos desde la tabla 'devices'`);
-        
+        // Enviamos los datos directos para que React los reciba como Array
         res.status(200).json(rows);
     } catch (error) {
-        console.error("❌ Error al obtener dispositivos para el mapa:", error.message);
-        res.status(500).json([]); // Enviamos array vacío para que el mapa no explote
+        console.error("❌ Error al obtener alertas:", error.message);
+        res.status(500).json([]); 
     }
 };
 
 /**
- * 3. GET HISTORY: Obtiene las últimas 20 lecturas de un pozo para los gráficos.
+ * 3. GET ALL ASSETS: Para el MAPA.
+ */
+const getAllAssets = async (req, res) => {
+    try {
+        const query = `SELECT id, name, latitude, longitude, type, status FROM devices`;
+        const rows = await db.query(query, { type: QueryTypes.SELECT });
+        res.status(200).json(rows);
+    } catch (error) {
+        res.status(500).json([]);
+    }
+};
+
+/**
+ * 4. GET HISTORY: Para GRÁFICOS.
  */
 const getHistory = async (req, res) => {
     try {
         const { deviceId } = req.params;
-
         const query = `
             SELECT temperature, pressure, createdAt 
             FROM telemetries 
@@ -73,22 +92,20 @@ const getHistory = async (req, res) => {
             ORDER BY createdAt DESC 
             LIMIT 20
         `;
-
         const rows = await db.query(query, {
             replacements: [deviceId],
             type: QueryTypes.SELECT
         });
-
-        // Invertimos el array para que el gráfico se vea de izquierda a derecha (antiguo a nuevo)
         res.status(200).json(rows.reverse());
     } catch (error) {
-        console.error("❌ Error al obtener historial:", error.message);
         res.status(500).json({ ok: false, error: error.message });
     }
 };
 
+// EXPORTAR TODAS LAS FUNCIONES (Asegúrate de incluir getLatest)
 module.exports = {
     ingest,
+    getLatest,
     getAllAssets,
     getHistory
 };

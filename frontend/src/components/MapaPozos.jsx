@@ -4,6 +4,7 @@ import { Terminal, Activity, Loader2, Cpu } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './MapaPozos.css';
 
+// Componente para asegurar que el mapa ocupe el contenedor correctamente
 const RecalcularMapa = () => {
     const map = useMap();
     useEffect(() => {
@@ -18,115 +19,100 @@ const MapaPozos = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const fetchAssets = async () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setError("AUTH_REQUIRED: Inicie sesión");
+            setLoading(false);
+            return;
+        }
+        try {
+            const response = await fetch('http://localhost:4001/api/telemetry/assets/all', {
+                headers: { 
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (!response.ok) throw new Error(`SYS_ERR: ${response.status}`);
+            const data = await response.json();
+            setDevices(Array.isArray(data) ? data : []);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchAssets = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                setError("AUTH_REQUIRED: No hay sesión activa.");
-                setLoading(false);
-                return;
-            }
-            try {
-                const response = await fetch('http://localhost:4001/api/telemetry/assets/all', {
-                    method: 'GET', // Especificamos método
-                    headers: { 
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                if (!response.ok) throw new Error(`SYS_ERR: ${response.status}`);
-                
-                const data = await response.json();
-                setDevices(Array.isArray(data) ? data : []); // Nos aseguramos de que sea un array
-            } catch (err) {
-                console.error("Fetch error:", err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchAssets();
+        const interval = setInterval(fetchAssets, 15000); // Auto-update cada 15s
+        return () => clearInterval(interval);
     }, []);
 
     const centroVacaMuerta = [-38.29, -68.90];
 
     if (loading) return (
         <div className="loading-container terminal-style">
-            <Loader2 className="animate-spin text-green-500" size={40} />
-            <p className="typing-effect">{'>'} INICIALIZANDO PROTOCOLO DE RED...</p>
-        </div>
-    );
-
-    if (error) return (
-        <div className="map-card-container terminal-style" style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <div className="terminal-value text-red-500">{'>'} ERROR_SISTEMA: {error}</div>
-            <button onClick={() => window.location.reload()} className="pill pill-alert" style={{ marginTop: '20px', cursor: 'pointer' }}>
-                REINTENTAR_CONEXION
-            </button>
+            <Loader2 className="animate-spin text-blue-500" size={40} />
+            <p className="typing-effect">{'>'} ESTABLECIENDO ENLACE SATELITAL...</p>
         </div>
     );
 
     return (
-        <div className="map-card-container">
-            <div className="map-header-terminal">
-                <div className="terminal-block main-info">
-                    <div className="terminal-label">
-                        <Terminal size={14} className="text-green-500" />
-                        <span>SISTEMA_GEOGRÁFICO_V4.0</span>
-                    </div>
-                    <div className="terminal-value main-title">
-                        {'>'} MONITOR_ACTIVOS_CUENCA_NEUQUINA
-                    </div>
+        <div className="map-page-wrapper">
+            {/* HUD SUPERIOR: INFORMACIÓN DE RED */}
+            <div className="map-overlay-header">
+                <div className="terminal-block">
+                    <div className="terminal-label"><Terminal size={12} /> SISTEMA</div>
+                    <div className="terminal-value">VACA_MUERTA_RT</div>
                 </div>
-
-                <div className="terminal-stats-grid">
-                    <div className="terminal-block">
-                        <div className="terminal-label">ESTADO_RED</div>
-                        <div className="terminal-value text-green-400">
-                            <Activity size={12} /> ONLINE
-                        </div>
-                    </div>
-                    <div className="terminal-block">
-                        <div className="terminal-label">NODOS</div>
-                        <div className="terminal-value">{String(devices.length).padStart(3, '0')}</div>
-                    </div>
-                    <div className="terminal-block">
-                        <div className="terminal-label">ALERTAS</div>
-                        {/* Corregido: blink-critical para que coincida con el CSS */}
-                        <div className={`terminal-value ${devices.some(d => d.status === 'alert') ? 'text-red-500 blink-critical' : 'text-green-500'}`}>
-                            {String(devices.filter(d => d.status === 'alert').length).padStart(3, '0')}
-                        </div>
-                    </div>
+                <div className="terminal-block">
+                    <div className="terminal-label">NODOS_ACTIVOS</div>
+                    <div className="terminal-value">{String(devices.length).padStart(3, '0')}</div>
+                </div>
+                <div className="terminal-block">
+                    <div className="terminal-label">ESTADO</div>
+                    <div className="terminal-value text-green-400"><Activity size={12} /> ONLINE</div>
                 </div>
             </div>
 
-            <div className="map-viewport">
-                <MapContainer center={centroVacaMuerta} zoom={9} style={{ height: '100%', width: '100%' }}>
-                    <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            {/* MAPA FULLSCREEN */}
+            <div className="map-fullscreen-container">
+                <MapContainer center={centroVacaMuerta} zoom={9} zoomControl={false} style={{ height: '100%', width: '100%' }}>
+                    <TileLayer 
+                        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                        attribution='&copy; OpenStreetMap &copy; CARTO'
+                    />
                     <RecalcularMapa />
                     {devices.map((dev) => {
-                        // VALIDACIÓN DE COORDENADAS (Evita crash de Leaflet)
                         const lat = parseFloat(dev.latitude);
                         const lng = parseFloat(dev.longitude);
                         if (isNaN(lat) || isNaN(lng)) return null;
+
+                        const esAlerta = dev.status === 'alert';
 
                         return (
                             <CircleMarker
                                 key={dev.id}
                                 center={[lat, lng]}
-                                radius={8}
+                                radius={esAlerta ? 10 : 7}
                                 pathOptions={{
-                                    color: dev.status === 'alert' ? '#ef4444' : '#22c55e',
-                                    fillColor: dev.status === 'alert' ? '#ef4444' : '#22c55e',
-                                    fillOpacity: 0.8
+                                    color: esAlerta ? '#ff3333' : '#22c55e',
+                                    fillColor: esAlerta ? '#ff3333' : '#22c55e',
+                                    fillOpacity: 0.8,
+                                    weight: esAlerta ? 2 : 1,
+                                    className: esAlerta ? 'leaflet-radar-pulse' : '' // CLAVE PARA EL CSS
                                 }}
                             >
                                 <Popup>
                                     <div className="terminal-popup">
-                                        <div className="popup-header">ID_{dev.id}</div>
-                                        <p>{'>'} NAME: {dev.name}</p>
-                                        <p>{'>'} STATUS: {dev.status?.toUpperCase()}</p>
+                                        <div className={`popup-id ${esAlerta ? 'bg-red' : 'bg-green'}`}>
+                                            ID_{dev.id}
+                                        </div>
+                                        <div className="popup-body">
+                                            <p><strong>ACTIVO:</strong> {dev.name}</p>
+                                            <p><strong>STATUS:</strong> {dev.status?.toUpperCase()}</p>
+                                        </div>
                                     </div>
                                 </Popup>
                             </CircleMarker>
@@ -135,31 +121,32 @@ const MapaPozos = () => {
                 </MapContainer>
             </div>
 
-            <div className="table-section">
+            {/* HUD INFERIOR: TABLA TRANSPARENTE */}
+            <div className="map-overlay-table">
                 <div className="table-header-ia">
-                    <Cpu size={16} /> <span>LOG_INFRAESTRUCTURA_SISTEMA</span>
+                    <Cpu size={16} /> <span>LOG_TELEMETRÍA_ACTIVA</span>
                 </div>
-                <div className="table-wrapper">
-                    <table className="assets-table">
+                <div className="table-scroll-area">
+                    <table className="assets-table-transparent">
                         <thead>
                             <tr>
-                                <th># REF</th>
+                                <th>REF</th>
                                 <th>NOMBRE_ACTIVO</th>
-                                <th>COORD_DAT</th>
+                                <th>LAT | LNG</th>
                                 <th>ESTADO</th>
                             </tr>
                         </thead>
                         <tbody>
                             {devices.map((dev) => (
-                                <tr key={dev.id} className="row-hover">
-                                    <td className="text-green-500">[{dev.id}]</td>
+                                <tr key={dev.id}>
+                                    <td className="text-blue-400">#{dev.id}</td>
                                     <td>{dev.name}</td>
-                                    <td className="text-xs font-mono text-slate-500">
-                                        {parseFloat(dev.latitude || 0).toFixed(3)} | {parseFloat(dev.longitude || 0).toFixed(3)}
+                                    <td className="font-mono text-xs text-slate-400">
+                                        {parseFloat(dev.latitude).toFixed(3)} | {parseFloat(dev.longitude).toFixed(3)}
                                     </td>
                                     <td>
-                                        <span className={`pill ${dev.status === 'alert' ? 'pill-alert' : 'pill-ok'}`}>
-                                            {dev.status === 'alert' ? '!!_ALERT' : 'OK_OPER'}
+                                        <span className={`pill-status ${dev.status === 'alert' ? 'is-alert' : 'is-ok'}`}>
+                                            {dev.status === 'alert' ? '!! ALERT' : 'OK OPER'}
                                         </span>
                                     </td>
                                 </tr>

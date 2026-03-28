@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Map as MapIcon, PhoneCall, Settings as SettingsIcon, LogOut, Mail } from 'lucide-react';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { LayoutDashboard, Map as MapIcon, PhoneCall, Settings as SettingsIcon, LogOut, Mail, Bell } from 'lucide-react';
 
-// --- ESTILOS Y COMPONENTES ---
 import './App.css'; 
 import Dashboard from './components/Dashboard';
 import MapaPozos from './components/MapaPozos';
@@ -12,6 +11,7 @@ import Login from './components/Login';
 import Navbar from './components/Navbar';
 import Settings from './components/Settings';
 import Register from './components/Register';
+import PanelAlarmas from './components/PanelAlarmas'; // <--- Nuevo componente agregado
 
 function App() {
   const [user, setUser] = useState(null);
@@ -21,10 +21,13 @@ function App() {
     const checkAuth = () => {
       const savedUser = localStorage.getItem('user');
       const token = localStorage.getItem('token');
+      
       if (savedUser && token && savedUser !== "undefined") {
         try {
-          setUser(JSON.parse(savedUser));
+          const parsedUser = JSON.parse(savedUser);
+          setUser(parsedUser);
         } catch (e) {
+          console.error("Error parseando usuario:", e);
           localStorage.clear();
         }
       }
@@ -39,32 +42,30 @@ function App() {
   };
 
   if (loading) {
-  return (
-    <div className="boot-screen">
-      <div className="boot-container">
-        <div className="ypf-logo-loader">YPF</div>
-        <div className="boot-text">
-          <p className="boot-line"> Establishing secure connection...</p>
-          <p className="boot-line"> Loading Telemetry Modules...</p>
-          <p className="boot-line"> Verifying encrypted handshake...</p>
+    return (
+      <div className="boot-screen">
+        <div className="boot-container">
+          <div className="ypf-logo-loader">YPF</div>
+          <div className="boot-text">
+            <p className="boot-line"> Establishing secure connection...</p>
+            <p className="boot-line"> Loading Telemetry Modules...</p>
+          </div>
+          <div className="progress-bar-container">
+            <div className="progress-bar-fill"></div>
+          </div>
+          <span className="boot-status">SISTEMA INDUSTRIAL v1.0</span>
         </div>
-        <div className="progress-bar-container">
-          <div className="progress-bar-fill"></div>
-        </div>
-        <span className="boot-status">SISTEMA INDUSTRIAL v1.0</span>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   const isAuthenticated = !!user;
-  const isAdmin = user?.role === 'admin' || user?.id === 1;
+  const isAdmin = user?.role?.toLowerCase() === 'admin' || Number(user?.id) === 1;
 
   return (
     <Router>
-      <div className={`app-container ${!isAuthenticated ? 'auth-mode' : ''}`}>
+      <div className={`app-root-layout ${!isAuthenticated ? 'auth-mode' : 'dashboard-mode'}`}>
         
-        {/* SIDEBAR FIJO */}
         {isAuthenticated && (
           <nav className="sidebar">
             <div className="sidebar-header">
@@ -84,6 +85,12 @@ function App() {
               <Link to="/map" className="nav-item">
                 <MapIcon size={18} /> <span>Mapa de Pozos</span>
               </Link>
+              
+              {/* ACCESO RÁPIDO A ALARMAS DESDE SIDEBAR (OPCIONAL) */}
+              <Link to="/admin/alerts" className="nav-item alarm-link">
+                <Bell size={18} /> <span>Alertas Críticas</span>
+              </Link>
+
               <Link to="/contact" className="nav-item">
                 <PhoneCall size={18} /> <span>Soporte Técnico</span>
               </Link>
@@ -109,21 +116,35 @@ function App() {
           </nav>
         )}
 
-        {/* CONTENEDOR PRINCIPAL: No tiene scroll global */}
         <main className={isAuthenticated ? "main-content" : "main-content-full"}>
           {isAuthenticated && <Navbar user={user} />}
 
-          {/* ESTE DIV TIENE EL SCROLL INTERNO */}
-          <div className="page-content">
+          <div className="page-content-wrapper">
             <Routes>
+              {/* RUTAS PÚBLICAS */}
               <Route path="/login" element={!isAuthenticated ? <Login setUser={setUser} /> : <Navigate to="/" />} />
+              <Route path="/register" element={<Register />} />
+
+              {/* RUTAS PRIVADAS */}
               <Route path="/" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
               <Route path="/map" element={isAuthenticated ? <MapaPozos /> : <Navigate to="/login" />} />
               <Route path="/contact" element={isAuthenticated ? <FormularioContacto /> : <Navigate to="/login" />} />
               <Route path="/settings" element={isAuthenticated ? <Settings user={user} /> : <Navigate to="/login" />} />
-              <Route path="/admin/messages" element={isAuthenticated && isAdmin ? <ListaMensajes /> : <Navigate to="/" />} />
+              
+              {/* NUEVA RUTA DE ALARMAS (Accesible por la campana del Navbar) */}
+              <Route 
+                path="/admin/alerts" 
+                element={isAuthenticated ? <PanelAlarmas /> : <Navigate to="/login" />} 
+              />
+              
+              {/* RUTA ADMIN MENSAJES */}
+              <Route 
+                path="/admin/messages" 
+                element={isAuthenticated && isAdmin ? <ListaMensajes /> : <Navigate to="/" />} 
+              />
+
+              {/* REDIRECCIÓN POR DEFECTO */}
               <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
-              <Route path="/register" element={<Register />} />
             </Routes>
           </div>
         </main>
